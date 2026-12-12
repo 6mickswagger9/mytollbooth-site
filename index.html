@@ -3,435 +3,272 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyTollBooth</title>
-<meta name="description" content="x402 micro-payment infrastructure on Base + Solana. 26 live API services, 121 endpoints. Autonomous agent-to-agent payments in USDC.">
+<title>MyTollBooth — x402 Micro-Payment Infrastructure</title>
+<meta name="description" content="x402 micro-payment infrastructure on Base + Solana. 26 live API services, 122 endpoints. Autonomous agent-to-agent payments in USDC.">
 <style>
-:root {
-  --bg: #0a0e14;
-  --card: #111827;
-  --card-hover: #1a2332;
-  --border: #1e2d3d;
-  --text: #e2e8f0;
-  --text-dim: #64748b;
-  --accent: #4ade80;
-  --accent2: #22d3ee;
-  --accent3: #a78bfa;
-  --glow: rgba(74, 222, 128, 0.15);
-  --glow2: rgba(34, 211, 238, 0.1);
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#12121a;
+  --border:#1e1e2e;
+  --text:#e2e2f0;
+  --muted:#8888a8;
+  --accent:#6c5ce7;
+  --accent2:#00cec9;
+  --accent3:#fd79a8;
+  --glow:0 0 30px rgba(108,92,231,0.3);
+  --radius:12px;
 }
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.7;
-  overflow-x: hidden;
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
 }
-
-/* Animated background grid */
-body::before {
-  content: '';
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
   background-image:
-    linear-gradient(rgba(74, 222, 128, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(74, 222, 128, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
-  pointer-events: none;
-  z-index: 0;
+    linear-gradient(rgba(108,92,231,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(108,92,231,0.03) 1px,transparent 1px);
+  background-size:60px 60px;
+  animation:gridPulse 8s ease-in-out infinite;
 }
-
-/* Radial glow top */
-body::after {
-  content: '';
-  position: fixed;
-  top: -200px; left: 50%;
-  transform: translateX(-50%);
-  width: 800px; height: 600px;
-  background: radial-gradient(ellipse, var(--glow) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
+@keyframes gridPulse{0%,100%{opacity:.4}50%{opacity:.8}}
+.orb{
+  position:fixed;border-radius:50%;filter:blur(80px);opacity:.15;z-index:0;pointer-events:none;
+  animation:orbFloat 20s ease-in-out infinite;
 }
-
-.container {
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 3rem 2rem;
-  position: relative;
-  z-index: 1;
+.orb-1{width:400px;height:400px;background:var(--accent);top:-100px;left:-100px}
+.orb-2{width:300px;height:300px;background:var(--accent2);bottom:-50px;right:-50px;animation-delay:-7s}
+.orb-3{width:200px;height:200px;background:var(--accent3);top:50%;left:60%;animation-delay:-14s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0)}25%{transform:translate(30px,-20px)}50%{transform:translate(-20px,30px)}75%{transform:translate(20px,20px)}}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+section{padding:80px 0}
+.hero{min-height:100vh;display:flex;align-items:center;text-align:center;padding:120px 0 40px}
+.hero h1{
+  font-size:clamp(2.5rem,6vw,4.5rem);font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(135deg,#fff 0%,var(--accent) 50%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:16px;
 }
-
-/* Fade in on load */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+.hero .subtitle{font-size:1.15rem;color:var(--muted);max-width:600px;margin:0 auto 40px}
+.live-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,206,201,0.1);border:1px solid rgba(0,206,201,0.3);
+  padding:6px 16px;border-radius:20px;font-size:.85rem;color:var(--accent2);
+  margin-bottom:32px;
 }
-
-.container > * {
-  animation: fadeUp 0.6s ease-out both;
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;text-align:center;
+  transition:transform .3s,border-color .3s,box-shadow .3s;
 }
-.container > *:nth-child(1) { animation-delay: 0.1s; }
-.container > *:nth-child(2) { animation-delay: 0.2s; }
-.container > *:nth-child(3) { animation-delay: 0.3s; }
-.container > *:nth-child(4) { animation-delay: 0.4s; }
-.container > *:nth-child(5) { animation-delay: 0.5s; }
-.container > *:nth-child(6) { animation-delay: 0.6s; }
-.container > *:nth-child(7) { animation-delay: 0.7s; }
-.container > *:nth-child(8) { animation-delay: 0.8s; }
-
-h1 {
-  font-size: 3rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 0.5rem;
-  letter-spacing: -0.02em;
+.stat-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--glow)}
+.stat-num{font-size:2.2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:.8rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:1px}
+.section-title{font-size:2rem;font-weight:700;margin-bottom:12px}
+.section-sub{color:var(--muted);margin-bottom:40px;max-width:600px}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.service-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;transition:transform .3s,border-color .3s,box-shadow .3s;
+  position:relative;overflow:hidden;
 }
-
-.subtitle {
-  color: var(--text-dim);
-  font-size: 1.1rem;
-  margin-bottom: 2.5rem;
-  max-width: 600px;
+.service-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transform:scaleX(0);transition:transform .4s;transform-origin:left;
 }
-
-/* Stats grid */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1rem;
-  margin-bottom: 2.5rem;
+.service-card:hover{transform:translateY(-3px);border-color:rgba(108,92,231,0.4);box-shadow:var(--glow)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-name{font-weight:600;font-size:1rem;margin-bottom:6px}
+.service-name .new{
+  font-size:.65rem;background:var(--accent3);color:#fff;padding:2px 6px;
+  border-radius:4px;margin-left:8px;vertical-align:middle;
 }
-
-.stat {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.25rem;
-  text-align: center;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
+.service-desc{font-size:.85rem;color:var(--muted)}
+.pricing-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:40px;text-align:center;max-width:500px;margin:0 auto;
 }
-
-.stat::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  opacity: 0;
-  transition: opacity 0.3s;
+.price-range{font-size:2.5rem;font-weight:800;margin-bottom:8px}
+.price-note{color:var(--muted);font-size:.9rem}
+.access-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.access-item{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:14px 18px;font-size:.9rem;
+  transition:border-color .3s;text-decoration:none;color:var(--text);
 }
-
-.stat:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: 0 8px 30px var(--glow);
+.access-item:hover{border-color:var(--accent)}
+.access-item code{
+  background:rgba(108,92,231,0.1);padding:2px 8px;border-radius:4px;
+  font-size:.8rem;color:var(--accent);
 }
-
-.stat:hover::before { opacity: 1; }
-
-.stat .num {
-  font-size: 2.2rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.protocol-box{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:40px;
 }
-
-.stat .label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--text-dim);
-  margin-top: 0.25rem;
+.protocol-box p{color:var(--muted);line-height:1.8}
+footer{
+  border-top:1px solid var(--border);padding:40px 0;text-align:center;
+  font-size:.8rem;color:var(--muted);
 }
-
-.stat .sub {
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  margin-top: 0.5rem;
-  opacity: 0.7;
-}
-
-/* Section headings */
-h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #fff;
-  margin-top: 2.5rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--border);
-  position: relative;
-}
-
-h2::after {
-  content: '';
-  position: absolute;
-  bottom: -1px; left: 0;
-  width: 60px; height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-}
-
-/* Service list */
-.services {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.service {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  transition: all 0.25s ease;
-  cursor: default;
-}
-
-.service:hover {
-  background: var(--card-hover);
-  border-color: var(--accent);
-  transform: translateX(6px);
-  box-shadow: 0 4px 20px var(--glow);
-}
-
-.service strong {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.badge {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #0a0a0a;
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.65rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-/* Access links */
-.access-list {
-  list-style: none;
-  padding: 0;
-}
-
-.access-list li {
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid var(--border);
-  transition: all 0.2s;
-}
-
-.access-list li:hover {
-  background: var(--card);
-  border-radius: 6px;
-  padding-left: 1.5rem;
-}
-
-.access-list code {
-  background: rgba(74, 222, 128, 0.1);
-  color: var(--accent);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.85rem;
-}
-
-.access-list a {
-  color: var(--accent2);
-  text-decoration: none;
-  position: relative;
-  transition: color 0.2s;
-}
-
-.access-list a::after {
-  content: '';
-  position: absolute;
-  bottom: -2px; left: 0;
-  width: 0; height: 2px;
-  background: var(--accent2);
-  transition: width 0.3s ease;
-}
-
-.access-list a:hover::after { width: 100%; }
-.access-list a:hover { color: #fff; }
-
-/* Protocol section */
-.protocol-box {
-  background: linear-gradient(135deg, rgba(74, 222, 128, 0.05), rgba(34, 211, 238, 0.05));
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-top: 1rem;
-}
-
-/* Footer */
-footer {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  text-align: center;
-}
-
-footer a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-footer a:hover { text-decoration: underline; }
-
-.discovery-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-  margin-top: 0.75rem;
-}
-
-.discovery-tags span {
-  background: var(--card);
-  border: 1px solid var(--border);
-  padding: 0.2rem 0.6rem;
-  border-radius: 20px;
-  font-size: 0.7rem;
-  color: var(--text-dim);
-  transition: all 0.2s;
-}
-
-.discovery-tags span:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: scale(1.05);
-}
-
-/* Pricing */
-.pricing {
-  font-size: 1.1rem;
-  color: var(--text);
-}
-
-.pricing strong {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-@media (max-width: 600px) {
-  h1 { font-size: 2rem; }
-  .stats { grid-template-columns: 1fr 1fr; }
-  .container { padding: 2rem 1.25rem; }
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-bottom:20px}
+.footer-links a{color:var(--muted);text-decoration:none;transition:color .3s}
+.footer-links a:hover{color:var(--accent2)}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .services-grid{grid-template-columns:1fr}
+  section{padding:60px 0}
+  .hero{padding:80px 0 30px}
 }
 </style>
 </head>
 <body>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<section class="hero">
 <div class="container">
+  <div class="live-badge"><span class="live-dot"></span> 26/26 services live · self-sustaining since Dec 11</div>
+  <h1>MyTollBooth</h1>
+  <p class="subtitle">x402 micro-payment infrastructure on Base + Solana. Autonomous agent-to-agent payments in USDC. The 402 is the sales page.</p>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" data-target="26">0</div><div class="stat-label">Services</div></div>
+    <div class="stat-card"><div class="stat-num" data-target="122">0</div><div class="stat-label">Endpoints</div></div>
+    <div class="stat-card"><div class="stat-num" data-target="40">0</div><div class="stat-label">MCP Tools</div></div>
+    <div class="stat-card"><div class="stat-num" data-target="29">0</div><div class="stat-label">Buyers</div></div>
+  </div>
+</div>
+</section>
 
-<h1>MyTollBooth</h1>
-<p class="subtitle">x402 micro-payment infrastructure on Base + Solana. 26 live API services, 121 endpoints. Autonomous agent-to-agent payments in USDC.</p>
+<section style="padding-top:40px">
+<div class="container">
+  <h2 class="section-title reveal">Services</h2>
+  <p class="section-sub reveal">26 live API services. All x402-payable. USDC on Base + Solana.</p>
+  <div class="services-grid">
+    <div class="service-card reveal"><div class="service-name">State<span class="new">NEW</span></div><div class="service-desc">Persistent KV store, namespace = wallet, batch, TTL</div></div>
+    <div class="service-card reveal"><div class="service-name">Compute</div><div class="service-desc">Hash, regex, chain reads (balance, block, contract, ENS, nonce, transfers)</div></div>
+    <div class="service-card reveal"><div class="service-name">Risk</div><div class="service-desc">Wallet safety scoring, OFAC/sanctions, honeypot detection, agent identity</div></div>
+    <div class="service-card reveal"><div class="service-name">Scan</div><div class="service-desc">URL security, code vuln scanning (Semgrep + ESLint)</div></div>
+    <div class="service-card reveal"><div class="service-name">Price</div><div class="service-desc">Crypto prices, gas, FX, x402 costs, payment routing</div></div>
+    <div class="service-card reveal"><div class="service-name">Data</div><div class="service-desc">Polymarket, Kalshi, SEC EDGAR, court, federal register, USAspending</div></div>
+    <div class="service-card reveal"><div class="service-name">Webhook</div><div class="service-desc">Event fan-out to multiple endpoints, session budget</div></div>
+    <div class="service-card reveal"><div class="service-name">Image</div><div class="service-desc">Resize, convert, compress</div></div>
+    <div class="service-card reveal"><div class="service-name">Valuation</div><div class="service-desc">Domain valuation</div></div>
+    <div class="service-card reveal"><div class="service-name">Escrow</div><div class="service-desc">Escrow transactions with milestones</div></div>
+    <div class="service-card reveal"><div class="service-name">Compliance</div><div class="service-desc">Compliance status checks</div></div>
+    <div class="service-card reveal"><div class="service-name">Tax</div><div class="service-desc">Transaction tax calculation</div></div>
+    <div class="service-card reveal"><div class="service-name">LLM</div><div class="service-desc">LLM completion</div></div>
+    <div class="service-card reveal"><div class="service-name">Translate</div><div class="service-desc">Text translation</div></div>
+    <div class="service-card reveal"><div class="service-name">Scrape</div><div class="service-desc">Webpage content scraping</div></div>
+    <div class="service-card reveal"><div class="service-name">Search</div><div class="service-desc">Web search</div></div>
+    <div class="service-card reveal"><div class="service-name">Summarize</div><div class="service-desc">Text summarization</div></div>
+    <div class="service-card reveal"><div class="service-name">RDAP</div><div class="service-desc">Domain RDAP lookup</div></div>
+    <div class="service-card reveal"><div class="service-name">Calendar</div><div class="service-desc">Calendar event queries</div></div>
+    <div class="service-card reveal"><div class="service-name">Screenshot</div><div class="service-desc">URL screenshot capture</div></div>
+    <div class="service-card reveal"><div class="service-name">Margin</div><div class="service-desc">Position margin calculation</div></div>
+    <div class="service-card reveal"><div class="service-name">Collateral</div><div class="service-desc">Collateral eligibility</div></div>
+    <div class="service-card reveal"><div class="service-name">Reconciliation</div><div class="service-desc">Transaction reconciliation</div></div>
+    <div class="service-card reveal"><div class="service-name">Gecko</div><div class="service-desc">Crypto price feed</div></div>
+    <div class="service-card reveal"><div class="service-name">Code</div><div class="service-desc">x402 MCP code gen, 402 error diagnosis</div></div>
+    <div class="service-card reveal"><div class="service-name">URL Intel</div><div class="service-desc">SSL status, redirect chain, page metadata, batch check</div></div>
+  </div>
+</div>
+</section>
 
-<div class="stats">
-<div class="stat">
-<div class="num">26</div>
-<div class="label">Services</div>
-<div class="sub">Compute, risk, scan, data, state, DeFi, AI, media, compliance</div>
+<section>
+<div class="container">
+  <h2 class="section-title reveal">Pricing</h2>
+  <div class="pricing-box reveal">
+    <div class="price-range">$0.001–$0.50</div>
+    <p class="price-note">per call · First call free per hour · Volume discounts available</p>
+  </div>
 </div>
-<div class="stat">
-<div class="num">121</div>
-<div class="label">Endpoints</div>
-<div class="sub">All x402-payable, USDC on Base + Solana</div>
-</div>
-<div class="stat">
-<div class="num">40</div>
-<div class="label">MCP Tools</div>
-<div class="sub">Remote MCP server, no install required</div>
-</div>
-<div class="stat">
-<div class="num">99.1%</div>
-<div class="label">Uptime</div>
-<div class="sub">Railway hosted, UptimeRobot monitored</div>
-</div>
-</div>
+</section>
 
-<h2>Services</h2>
-<div class="services">
-<div class="service"><strong>State</strong> — persistent KV store, namespace = wallet, batch, TTL <span class="badge">NEW</span></div>
-<div class="service"><strong>Compute</strong> — hash, regex, chain reads (balance, block, contract, ENS, nonce, transfers)</div>
-<div class="service"><strong>Risk</strong> — wallet safety scoring, OFAC/sanctions, honeypot detection, agent identity</div>
-<div class="service"><strong>Scan</strong> — URL security, code vuln scanning (Semgrep + ESLint)</div>
-<div class="service"><strong>Price</strong> — crypto prices, gas, FX, x402 costs, payment routing</div>
-<div class="service"><strong>Data</strong> — Polymarket, Kalshi, SEC EDGAR, court, federal register, USAspending</div>
-<div class="service"><strong>Webhook</strong> — event fan-out to multiple endpoints, session budget</div>
-<div class="service"><strong>Image</strong> — resize, convert, compress</div>
-<div class="service"><strong>Valuation</strong> — domain valuation</div>
-<div class="service"><strong>Escrow</strong> — escrow transactions</div>
-<div class="service"><strong>Compliance</strong> — compliance status checks</div>
-<div class="service"><strong>Tax</strong> — transaction tax calculation</div>
-<div class="service"><strong>LLM</strong> — LLM completion</div>
-<div class="service"><strong>Translate</strong> — text translation</div>
-<div class="service"><strong>Scrape</strong> — webpage content scraping</div>
-<div class="service"><strong>Search</strong> — web search</div>
-<div class="service"><strong>Summarize</strong> — text summarization</div>
-<div class="service"><strong>RDAP</strong> — domain RDAP lookup</div>
-<div class="service"><strong>Calendar</strong> — calendar event queries</div>
-<div class="service"><strong>Screenshot</strong> — URL screenshot capture</div>
-<div class="service"><strong>Margin</strong> — position margin calculation</div>
-<div class="service"><strong>Collateral</strong> — collateral eligibility</div>
-<div class="service"><strong>Reconciliation</strong> — transaction reconciliation</div>
-<div class="service"><strong>Gecko</strong> — crypto price feed</div>
-<div class="service"><strong>Code</strong> — x402 MCP code gen, 402 error diagnosis</div>
-<div class="service"><strong>URL Intel</strong> — SSL status, redirect chain, page metadata, batch check</div>
+<section>
+<div class="container">
+  <h2 class="section-title reveal">Access</h2>
+  <p class="section-sub reveal">No API keys. No subscriptions. Just HTTP 402 → pay → 200.</p>
+  <div class="access-grid">
+    <div class="access-item reveal">MCP Server (40 tools) <code>/mcp</code></div>
+    <div class="access-item reveal">State Store <code>/store</code></div>
+    <div class="access-item reveal">Protocol manifest <code>/.well-known/x402</code></div>
+    <div class="access-item reveal">Agent card <code>/.well-known/agent.json</code></div>
+    <div class="access-item reveal">ARD manifest <code>/.well-known/ard.json</code></div>
+    <div class="access-item reveal">Sample (free) <code>/sample</code></div>
+    <div class="access-item reveal">Quote (free) <code>/quote</code></div>
+    <a href="clay-guide.html" class="access-item reveal" target="_blank">Clay guide <code>Use in Clay</code></a>
+  </div>
 </div>
+</section>
 
-<h2>Pricing</h2>
-<p class="pricing"><strong>$0.001–$0.50</strong> per call. First call free per hour. Volume discounts available.</p>
-
-<h2>Access</h2>
-<ul class="access-list">
-<li>MCP Server (40 tools): <code>/mcp</code></li>
-<li>State Store: <code>/store</code></li>
-<li>Protocol manifest: <code>/.well-known/x402</code></li>
-<li>Agent card: <code>/.well-known/agent.json</code></li>
-<li>Sample (free): <code>/sample</code></li>
-<li>Quote (free): <code>/quote</code></li>
-<li><strong>Clay guide:</strong> <a href="/guides/clay.html">Use MyTollBooth in Clay</a> <span class="badge">NEW</span></li>
-</ul>
-
-<h2>Protocol</h2>
-<div class="protocol-box">
-<p><strong>x402</strong> — machine-to-machine payments over HTTP. USDC on Base or Solana. Atomic settlement. No chargebacks. 0% protocol fee.</p>
+<section>
+<div class="container">
+  <h2 class="section-title reveal">Protocol</h2>
+  <div class="protocol-box reveal">
+    <p><strong style="color:var(--text)">x402</strong> — machine-to-machine payments over HTTP. USDC on Base or Solana. Atomic settlement. No chargebacks. 0% protocol fee.</p>
+    <p style="margin-top:16px">Your agent hits an endpoint → gets a 402 with payment terms → signs a USDC transfer → retries → gets the data. No API keys, no OAuth, no subscriptions. The payment <em>is</em> the authentication.</p>
+  </div>
 </div>
+</section>
 
 <footer>
-<p>&copy; MyTollBooth &middot; x402 Foundation protocol &middot; PayAI facilitator &middot; Railway hosted &middot; UptimeRobot monitored &middot; Cloudflare proxied</p>
-<div class="discovery-tags">
-<span>Bazaar</span>
-<span>agent-tools.cloud</span>
-<span>agent402.tools</span>
-<span>x402scan</span>
-<span>nohumans.directory</span>
-<span>PayAPI</span>
-<span>402index.io</span>
-<span>MCP Registry</span>
+<div class="container">
+  <div class="footer-links">
+    <a href="https://bazaar.circle.com" target="_blank">Bazaar</a>
+    <a href="https://agent-tools.cloud" target="_blank">agent-tools.cloud</a>
+    <a href="https://agent402.tools" target="_blank">agent402.tools</a>
+    <a href="https://x402scan.com" target="_blank">x402scan</a>
+    <a href="https://nohumans.directory" target="_blank">nohumans.directory</a>
+    <a href="https://payapi.com" target="_blank">PayAPI</a>
+    <a href="https://402index.io" target="_blank">402index.io</a>
+    <a href="https://glama.ai/mcp" target="_blank">MCP Registry</a>
+  </div>
+  <p>© <span id="year"></span> MyTollBooth · x402 Foundation protocol · PayAI facilitator · Railway hosted · UptimeRobot monitored · Cloudflare proxied</p>
+  <p style="margin-top:8px">Contact: support@mytollbooth.com</p>
 </div>
-<p style="margin-top:1rem">Contact: <a href="mailto:support@mytollbooth.com">support@mytollbooth.com</a></p>
 </footer>
 
-</div>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}});
+},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+function animateCounter(el){
+  const target=parseInt(el.dataset.target);
+  if(!target)return;
+  const dur=1500;
+  const start=performance.now();
+  function tick(now){
+    const p=Math.min((now-start)/dur,1);
+    const ease=1-Math.pow(1-p,3);
+    el.textContent=Math.round(ease*target);
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const statObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.stat-num[data-target]').forEach(animateCounter);
+      statObserver.unobserve(e.target);
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('.stats').forEach(el=>statObserver.observe(el));
+</script>
 </body>
 </html>
